@@ -23,14 +23,22 @@ SLOW_ACTION_SECONDS = 1.5
 
 # Hearing.
 WHISPER_MODEL = "small"
-WHISPER_THREADS = 12
-WAKE_THRESHOLD = 0.5  # At or above this, Jarvis wakes immediately.
+WHISPER_DEVICE = "auto"  # "auto" uses the graphics card when it can. "cpu" never does.
+WHISPER_THREADS = 12  # Only used on the processor.
+GPU_RETRY_SECONDS = 600.0
+EXTRA_VOCABULARY = ["Jarvis"]  # Add names Jarvis keeps mishearing.
+WAKE_INSTANT_SCORE = 0.9  # At or above this, Jarvis wakes without double-checking.
+WAKE_THRESHOLD = 0.5  # The same, when speech recognition is on the slower processor.
 WAKE_CANDIDATE_SCORE = 0.1  # At or above this, speech recognition checks for "Jarvis".
 WAKE_PROMPT_SECONDS = 2.5  # Silence after the wake word before Jarvis says "Yes?".
 LISTEN_TIMEOUT_SECONDS = 6.0
+QUESTION_TIMEOUT_SECONDS = 9.0  # Longer when Jarvis has just asked you something.
 END_OF_SPEECH_SECONDS = 0.9
 MAX_UTTERANCE_SECONDS = 15.0
-MIN_SPEECH_RMS = 150.0
+MIN_SPEECH_RMS = 15.0  # Below this the mic is only hearing its own hiss.
+# When this share of the last 30 seconds held speech, the room is "busy": a TV or
+# other people. Follow-ups then need the word "Jarvis", so it won't answer them.
+BUSY_ROOM_SHARE = 0.25
 
 # Voice. Other free voices: https://huggingface.co/rhasspy/piper-voices
 PIPER_VOICE = MODELS / "piper" / "en_GB-alan-medium.onnx"
@@ -39,3 +47,10 @@ PIPER_VOICE = MODELS / "piper" / "en_GB-alan-medium.onnx"
 MIN_LOCK_SECONDS = 10.0
 RESUME_GAP_SECONDS = 60.0
 GREETING_COOLDOWN_SECONDS = 60.0
+QUIET_RETURN_SECONDS = 300.0  # Back within this long: no greeting at all.
+BRIEFING_AWAY_SECONDS = 4 * 3600.0  # Away this long: the full briefing, not just a hello.
+BATTERY_WARNINGS = (20, 10, 5)  # Jarvis speaks up at these percentages when unplugged.
+
+# The on-screen arc reactor.
+HUD_ENABLED = True
+HUD_SIZE = 150

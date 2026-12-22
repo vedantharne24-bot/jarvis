@@ -164,3 +164,38 @@ def resolve_location(location):
     if found and found[0].score >= OPEN_SCORE:
         return [found[0].path]
     raise ToolError(f"I could not find a place called {location}.")
+
+
+COMMON_NAMES = {
+    "desktop", "documents", "downloads", "music", "pictures", "videos", "users", "apps", "drivers",
+    "program files", "program files (x86)", "new folder", "onedrive", "contacts", "favorites", "links",
+    "saved games", "searches", "source", "3d objects",
+}
+
+
+HIDDEN_OR_SYSTEM = 0x2 | 0x4
+
+
+def spoken_names(limit=40):
+    """Folder names you might say aloud, so speech recognition can spell them.
+    Drives come first: that is where your own project folders live."""
+    roots = default_roots()
+    names = []
+    for root in [*roots[1:], roots[0]]:
+        try:
+            with os.scandir(root) as entries:
+                for entry in sorted(entries, key=lambda e: e.name.lower()):
+                    name = entry.name
+                    if (
+                        4 <= len(name) <= 24
+                        and re.fullmatch(r"[A-Za-z][A-Za-z0-9 _-]*", name)
+                        and name.lower() not in SKIP_FOLDERS | COMMON_NAMES
+                        and name not in names
+                        and entry.is_dir(follow_symlinks=False)
+                        and not entry.is_junction()
+                        and not entry.stat(follow_symlinks=False).st_file_attributes & HIDDEN_OR_SYSTEM
+                    ):
+                        names.append(name)
+        except OSError:
+            pass
+    return names[:limit]
